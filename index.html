@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ALQUILER IA V5 PRO</title>
+    <style>
+        :root { 
+            --bg: #090b10; /* Fondo ultra oscuro profundo */
+            --card: #151921; /* Tarjeta oscura con profundidad */
+            --border: #2d3446; /* Borde sutil tecnológico */
+            --accent: #00f2ff; /* Cian eléctrico para acentos de IA */
+            --text-main: #ffffff; /* Texto principal puro */
+            --text-muted: #8b9bb4; /* Texto secundario nítido */
+            
+            /* Colores de probabilidad intensos y modernos */
+            --red-p: #ff3e3e; /* Rojo intenso */
+            --yel-p: #f39c12; /* Ámbar/Amarillo profesional */
+            --gre-p: #00d084; /* Verde esmeralda moderno */
+        }
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+            background: var(--bg); color: var(--text-main); margin: 0; padding: 15px; 
+            overscroll-behavior: none; /* Evita rebote en móvil */
+        }
+        
+        .app-container { max-width: 400px; margin: auto; }
+        
+        /* Encabezado */
+        .app-header { text-align: center; margin-bottom: 25px; }
+        .app-title { font-size: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--text-main); margin: 0; }
+        .status-badge { display: inline-flex; align-items: center; gap: 6px; color: var(--gre-p); font-size: 11px; font-weight: 600; margin-top: 5px; text-transform: uppercase; }
+        
+        /* Tarjetas */
+        .card { 
+            background: var(--card); border: 1px solid var(--border); border-radius: 16px; 
+            padding: 20px; margin-bottom: 15px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4); 
+        }
+        
+        h3 { color: var(--accent); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 15px 0; border-left: 3px solid var(--accent); padding-left: 10px; }
+        
+        /* Dashboard Stats */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: center; margin-bottom: 10px; }
+        .stat-box { background: #0d1117; padding: 15px; border-radius: 12px; border: 1px solid #2d333b; }
+        .stat-label { color: var(--text-muted); font-size: 11px; text-transform: uppercase; font-weight: 600; }
+        .stat-value { color: var(--accent); font-size: 24px; font-weight: 800; margin-top: 5px; }
+        
+        /* Historial y Eliminación Individual */
+        .history-list { max-height: 200px; overflow-y: auto; margin-bottom: 15px; }
+        .date-row { 
+            display: flex; justify-content: space-between; align-items: center; 
+            background: #1c222d; padding: 10px 15px; margin: 6px 0; border-radius: 8px; 
+            font-size: 13px; color: var(--text-main); border: 1px solid transparent; transition: 0.2s;
+        }
+        .date-row:hover { border-color: #3e4c63; }
+        .date-row-info { color: var(--text-muted); }
+        .btn-del-single { 
+            background: none; border: none; color: var(--red-p); cursor: pointer; padding: 5px; 
+            font-size: 16px; transition: 0.2s; opacity: 0.7; 
+        }
+        .btn-del-single:hover { opacity: 1; transform: scale(1.1); }
+        
+        /* Inputs y Botones */
+        input { 
+            width: 100%; padding: 12px; background: #0d1117; border: 1px solid #30363d; 
+            color: white; border-radius: 8px; box-sizing: border-box; font-size: 14px; 
+            margin-bottom: 10px; 
+        }
+        input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 2px rgba(0,242,255,0.2); }
+        
+        .btn-add { 
+            width: 100%; padding: 14px; background: #238636; border: none; border-radius: 8px; 
+            font-weight: bold; cursor: pointer; color: white; font-size: 14px; text-transform: uppercase; 
+            transition: 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.2); 
+        }
+        .btn-add:active { transform: translateY(1px); box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        
+        /* Barras Poisson Perfeccionadas */
+        .analysis-row { display: flex; align-items: center; gap: 12px; margin: 8px 0; }
+        .analysis-date { width: 75px; font-size: 12px; color: var(--text-muted); font-weight: 600; text-align: right; }
+        .bar-bg { flex-grow: 1; height: 18px; background: #21262d; border-radius: 9px; overflow: hidden; border: 1px solid #30363d; position: relative; }
+        .bar-fill { 
+            height: 100%; display: flex; align-items: center; justify-content: flex-end; 
+            padding-right: 10px; border-radius: 9px; transition: width 0.4s ease; 
+        }
+        .bar-percent { color: #fff; font-size: 11px; font-weight: bold; position: relative; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="app-header">
+        <h2 class="app-title">ALQUILER IA V5 PRO</h2>
+        <div class="status-badge"><span>●</span> AUTOGUARDADO ACTIVADO</div>
+    </div>
+    
+    <div class="card">
+        <h3>RESUMEN DEL HISTORIAL</h3>
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-label">PROMEDIO (C2)</div>
+                <div class="stat-value" id="avgDays">--</div>
+                <div class="stat-label">DÍAS</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">ÚLTIMO CIERRE (C3)</div>
+                <div class="stat-value" id="lastDate">--</div>
+                <div class="stat-label" id="lastDateSub">--</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>HISTORIAL DE ALQUILERES</h3>
+        <div class="history-list" id="dateList"></div>
+        <input type="date" id="dateInput">
+        <button class="btn-add" onclick="addDate()">AÑADIR FECHA</button>
+    </div>
+
+    <div class="card">
+        <h3>ANÁLISIS DE LA IA (Poisson)</h3>
+        <div id="results"></div>
+    </div>
+    
+    <div class="card">
+        <h3>CÁLCULO DE COBRO Y PRORRATEO</h3>
+        <input type="number" id="montoMes" placeholder="Monto Alquiler Mensual">
+        <input type="date" id="fechaIngreso">
+        <button class="btn-add" onclick="calcularProrrateo()">CALCULAR PAGO</button>
+        <div id="resProrrateo" style="margin-top:15px; font-size: 16px; font-weight:700; color: var(--accent); text-align:center;"></div>
+    </div>
+</div>
+
+<script>
+    let dates = JSON.parse(localStorage.getItem('alquileres')) || [];
+
+    // Función para actualizar toda la UI
+    function updateUI() {
+        // Ordenar fechas de más reciente a más antigua
+        dates.sort((a,b) => new Date(b) - new Date(a));
+        localStorage.setItem('alquileres', JSON.stringify(dates));
+        
+        // 1. Actualizar Dashboard
+        const avgEl = document.getElementById('avgDays');
+        const lastEl = document.getElementById('lastDate');
+        const lastSubEl = document.getElementById('lastDateSub');
+        
+        if (dates.length > 0) {
+            const last = new Date(dates[0]);
+            lastEl.innerText = `${last.getDate()}/${last.getMonth()+1}`;
+            lastSubEl.innerText = last.getFullYear();
+        } else {
+            avgEl.innerText = "--"; lastEl.innerText = "--"; lastSubEl.innerText = "--";
+        }
+
+        // 2. Actualizar Lista de Historial (con eliminación individual)
+        const list = document.getElementById('dateList'); list.innerHTML = '';
+        if (dates.length === 0) list.innerHTML = `<div style="color:var(--text-muted); font-size:12px; text-align:center;">No hay fechas registradas.</div>`;
+        
+        dates.forEach((d, i) => {
+            const dateObj = new Date(d);
+            list.innerHTML += `
+                <div class="date-row">
+                    <span>Alquiler #${dates.length - i}</span>
+                    <span class="date-row-info">${dateObj.getDate()}/${dateObj.getMonth()+1}/${dateObj.getFullYear()}</span>
+                    <button class="btn-del-single" onclick="delDate(${i})">🗑️</button>
+                </div>`;
+        });
+        
+        // 3. Recalcular promedio y Poisson si hay datos suficientes
+        if (dates.length >= 2) calcPoisson(avgEl);
+        else document.getElementById('results').innerHTML = `<div style="color:var(--text-muted); font-size:12px; text-align:center;">Agrega al menos 2 fechas para generar análisis.</div>`;
+    }
+
+    function addDate() {
+        const d = document.getElementById('dateInput').value;
+        if(d) { dates.push(d); updateUI(); }
+    }
+
+    // ELIMINACIÓN INDIVIDUAL
+    function delDate(index) { if(confirm('¿Eliminar esta fecha?')) { dates.splice(index, 1); updateUI(); } }
+
+    function calcPoisson(avgEl) {
+        let diffs = [];
+        // Clonar y ordenar de más antigua a más reciente para calcular diferencias
+        let sorted = [...dates].sort((a,b) => new Date(a) - new Date(b));
+        for(let i=1; i<sorted.length; i++) {
+            diffs.push((new Date(sorted[i]) - new Date(sorted[i-1]))/86400000);
+        }
+        
+        let avg = diffs.reduce((a,b) => a+b, 0) / diffs.length;
+        avgEl.innerText = avg.toFixed(1);
+
+        // Generar Proyección (30 días)
+        const res = document.getElementById('results'); res.innerHTML = '';
+        let last = new Date(sorted[sorted.length-1]);
+        for(let i=1; i<=30; i++) {
+            let p = 1 - Math.exp(-(1/avg) * i);
+            let color = p < 0.33 ? 'var(--red-p)' : (p < 0.66 ? 'var(--yel-p)' : 'var(--gre-p)');
+            let d = new Date(last); d.setDate(d.getDate() + i);
+            
+            res.innerHTML += `
+                <div class="analysis-row">
+                    <div class="analysis-date">${d.getDate()}/${d.getMonth()+1}</div>
+                    <div class="bar-bg">
+                        <div class="bar-fill" style="width:${p*100}%; background:${color};">
+                            <span class="bar-percent">${(p*100).toFixed(0)}%</span>
+                        </div>
+                    </div>
+                </div>`;
+        }
+    }
+
+    // Calculadora Prorrateo (Misma lógica exacta)
+    function calcularProrrateo() {
+        const monto = parseFloat(document.getElementById('montoMes').value);
+        const ingreso = new Date(document.getElementById('fechaIngreso').value);
+        if(!monto || !ingreso.getTime()) return;
+        const ultimoDia = new Date(ingreso.getFullYear(), ingreso.getMonth() + 1, 0).getDate();
+        const diasRestantes = ultimoDia - ingreso.getDate() + 1;
+        const pago = (monto / ultimoDia) * diasRestantes;
+        document.getElementById('resProrrateo').innerText = `PAGO: ${Math.round(pago).toLocaleString('es-PY')} Gs.`;
+    }
+
+    // Inicializar UI al cargar
+    updateUI();
+</script>
+</body>
+</html>
